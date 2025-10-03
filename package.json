@@ -8,7 +8,16 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc && vite build",
     "start": "node dist/index.js",
-    "bot": "tsx src/index.ts"
+    "bot": "tsx src/index.ts",
+    "test": "node tests/test-exchanges.js",
+    "test:exchanges": "node tests/test-exchanges.js",
+    "test:bot": "node tests/test-bot-int.js",
+    "diagnose": "node -e \"console.log('Run: node tests/diagnostic.js for detailed diagnostics')\"",
+    "docker:build": "docker build -t crypto-arbitrage-bot .",
+    "docker:run": "docker-compose up -d",
+    "docker:stop": "docker-compose down",
+    "deploy:railway": "railway deploy",
+    "deploy:vercel": "vercel --prod"
   },
   "engines": {
     "node": ">=18.0.0"

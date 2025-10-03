@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  crypto-arbitrage-bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: simplified-crypto-bot
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      - NODE_ENV=production
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - WEBAPP_URL=${WEBAPP_URL:-http://localhost:3000}
+      - PORT=3000
+      - USE_MOCK_DATA=${USE_MOCK_DATA:-false}
+      - MIN_PROFIT_THRESHOLD=${MIN_PROFIT_THRESHOLD:-0.5}
+      - MAX_PROFIT_THRESHOLD=${MAX_PROFIT_THRESHOLD:-10}
+      - UPDATE_INTERVAL=${UPDATE_INTERVAL:-30000}
+    volumes:
+      - ./data:/app/data
+      - ./database.sqlite:/app/database.sqlite
+      - ./logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - crypto-bot-network
+
+  # Optional: Nginx reverse proxy
+  nginx:
+    image: nginx:alpine
+    container_name: crypto-bot-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - crypto-arbitrage-bot
+    restart: unless-stopped
+    networks:
+      - crypto-bot-network
+
+networks:
+  crypto-bot-network:
+    driver: bridge
+
+volumes:
+  bot-data:
+  bot-logs:
